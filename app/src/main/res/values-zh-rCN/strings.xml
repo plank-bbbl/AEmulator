@@ -97,7 +97,7 @@
     <string name="as_ton">Toncoin（TON）</string>
     <string name="as_copied">地址已复制</string>
     <string name="as_version">版本 %1$s</string>
-    <string name="as_about">AEmulator 可在现代手机上运行经典 Android 固件。免费且开源。</string>
+    <string name="as_about">Android16VM 可在现代手机上运行 Android 16（及经典固件），可选 KSU Root 模式。AEmulator 的 fork，免费开源（GPL-3.0）。</string>
     <string name="log_copy">Copy</string>
     <string name="log_export">Export .log</string>
     <string name="log_copied">Copied to clipboard</string>
@@ -112,7 +112,9 @@
     <string name="vs_radio">Emulate radio module</string>
     <string name="vs_radio_sub">Telephony, IMEI and signal. Off: the firmware behaves like a Wi-Fi tablet</string>
     <string name="vs_random">Random</string>
-    <string name="vs_advanced">Advanced</string>
+    <string name="vs_advanced">高级</string>
+    <string name="vs_ksu">KSU Root 模式</string>
+    <string name="vs_ksu_sub">guest 内 KernelSU 风格 root：su 和 ksud 以 guest uid 0 运行，自动建 /data/adb 目录。下次启动生效。宿主手机不会被 root。</string>
     <string name="vs_qemu_args">Extra qemu options</string>
     <string name="vs_qemu_args_sub">Example: -d unimp DHD_TBFLUSH=2 (NAME=value becomes an environment variable)</string>
     <string name="m_power_menu">Power menu</string>

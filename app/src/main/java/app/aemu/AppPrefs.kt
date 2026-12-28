@@ -66,12 +66,13 @@ object AppPrefs {
             showNavBar = p.getBoolean("def_nav", d.showNavBar),
             keepScreenOn = p.getBoolean("def_awake", d.keepScreenOn),
             showLed = p.getBoolean("def_led", d.showLed),
+            ksuRoot = p.getBoolean("def_ksu", d.ksuRoot),
         )
     }
 
     fun setDefaults(ctx: Context, s: VmSettings) = sp(ctx).edit()
         .putBoolean("def_gpu", s.gpu).putBoolean("def_jit", s.jit).putBoolean("def_proxy", s.netProxy)
-        .putBoolean("def_nav", s.showNavBar).putBoolean("def_awake", s.keepScreenOn).putBoolean("def_led", s.showLed).apply()
+        .putBoolean("def_nav", s.showNavBar).putBoolean("def_awake", s.keepScreenOn).putBoolean("def_led", s.showLed).putBoolean("def_ksu", s.ksuRoot).apply()
 
     /** Контекст с выбранным языком — для attachBaseContext каждой активности. */
     /**

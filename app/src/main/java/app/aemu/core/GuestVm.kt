@@ -256,6 +256,7 @@ class GuestVm(val ctx: Context, val img: GuestImage) {
         // 1. дерево
         val fixer = TreeFixer(ctx, paths, img, ::log)
         fixer.fixup()
+        KsuRoot.apply(paths.root, settings.ksuRoot, ::log)
         // политика звука уже подменялась раньше — обновить её файлы (обёртка/AOSP) до текущей версии
         if (File(paths.root, "system/.aemu-parked/system#lib#hw#audio_policy.default.so").isFile) swapAudioPolicy()
         GuestLog.clear(paths.root)
@@ -308,6 +309,8 @@ class GuestVm(val ctx: Context, val img: GuestImage) {
         // MIUI 10 forces the density of the phone's own panel from this one (440 on a 540-pixel screen)
         if (listOf("system/build.prop", "vendor/build.prop").any { runCatching { File(paths.root, it).readText() }.getOrDefault("").contains("persist.miui.density_v2") }) overrides["persist.miui.density_v2"] = s.density.toString()
         overrides["ro.aemu.host"] = if (engine == Engine.N64) "native" else "qemu-user"
+        overrides["ro.android16vm.ksu"] = if (s.ksuRoot) "1" else "0"
+        if (s.ksuRoot) overrides["persist.ksu.enabled"] = "1"
         if (engine == Engine.N64) {
             // the phone runs arm64 code only: the 32-bit zygote and its apps go through qemu-arm when it is there
             if (n64Has32) {
@@ -945,6 +948,11 @@ class GuestVm(val ctx: Context, val img: GuestImage) {
             }
         }.start()
         r.run(listOf("/system/bin/sh", "-c", "export PATH=/system/bin:/system/xbin:\$PATH; svc power stayon true"), 60_000)
+        if (settings.ksuRoot) runCatching {
+            for (stage in listOf("post-fs-data", "services", "boot-completed"))
+                r.run(listOf("/data/adb/ksu/bin/ksud", stage), 60_000)
+            log("KSU Root mode: module stages done")
+        }
         if (engine == Engine.N64 && kernel.webViewSingleProcess)
             runCatching { guestShell("cmd webviewupdate disable-multiprocess", 30_000) }
         TreeFixer(ctx, paths, img, ::log).noScreenSleep()

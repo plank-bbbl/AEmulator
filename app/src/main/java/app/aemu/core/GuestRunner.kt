@@ -96,6 +96,7 @@ class GuestRunner(
         }
         e["HOME"] = "/data"; e["TMPDIR"] = "/data/local/tmp"; e["TZ"] = "UTC"
         e["AEMU64_ROOT"] = paths.root.absolutePath
+        if (img.settings.ksuRoot) e["AEMU64_KSU"] = "1"
         e["AEMU64_PROPS"] = paths.props.absolutePath
         e["AEMU64_BINDER"] = paths.binderSock.absolutePath
         if (kernel.treble) {

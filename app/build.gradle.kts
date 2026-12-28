@@ -48,8 +48,8 @@ android {
         // 28: гостевые бинарники запускаются из каталога данных приложения (W^X для targetSdk>=29)
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        versionCode = 3
-        versionName = "0.0.0.3"
+        versionCode = 10
+        versionName = "0.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
@@ -57,16 +57,16 @@ android {
     productFlavors {
         create("standard") {
             dimension = "distribution"
-            applicationId = "app.aemu"
+            applicationId = "app.android16vm"
         }
         create("clone") {
             dimension = "distribution"
-            applicationId = "app.aemu.clone"
+            applicationId = "app.android16vm.clone"
         }
         // a copy of this release that installs next to app.aemu (a package name part cannot start with a digit)
         create("v0003") {
             dimension = "distribution"
-            applicationId = "app.aemu.v0003"
+            applicationId = "app.android16vm.v0003"
         }
     }
 
@@ -143,11 +143,11 @@ tasks.register<Copy>("copyReleaseApks") {
     val v = android.defaultConfig.versionName
     from(layout.buildDirectory.dir("outputs/apk/standard/release")) {
         include("*.apk")
-        rename { "app.aemu.apk" }
+        rename { "Android16VM.apk" }
     }
     from(layout.buildDirectory.dir("outputs/apk/v0003/release")) {
         include("*.apk")
-        rename { "app.aemu.0003.apk" }
+        rename { "Android16VM-v0003.apk" }
     }
     into(rootProject.layout.projectDirectory.dir("release-apks/$v"))
 }

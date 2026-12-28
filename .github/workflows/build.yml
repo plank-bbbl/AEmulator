@@ -1,0 +1,95 @@
+name: Build Android16VM APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK 36 + NDK r28
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.0.12433566"
+
+      - name: Build guest64 engines (KSU exec elevation included)
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.0.12433566"
+          for tag in 21 22 23 24 25 26 27 28 29 30 31 33 34 35 36 37; do
+            echo "== guest64 $tag"
+            sh native/guest64/build.sh "$tag"
+          done
+
+      - name: Signing keystore from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > keystore.jks
+            cat > keystore.properties <<EOF
+          storeFile=keystore.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+            echo "signing: release keystore"
+          else
+            echo "signing: no secret, APK will be unsigned"
+          fi
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleStandardRelease --no-daemon
+
+      - name: Package APK + SHA256
+        run: |
+          mkdir -p dist
+          apk=$(ls app/build/outputs/apk/standard/release/*.apk | head -n1)
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = "tag" ] || version="0.1.0"
+          cp "$apk" "dist/Android16VM-$version.apk"
+          cd dist && sha256sum "Android16VM-$version.apk" > "Android16VM-$version.apk.sha256"
+          ls -lh
+          cat *.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android16VM-APK
+          path: dist/*
+
+      - name: Publish Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Android16VM ${{ github.ref_name }}
+          body: |
+            Android16VM — Android 16 virtual machine for arm64 phones, with KSU Root mode.
+            Fork of AEmulator (GPL-3.0). The APK is the VM software only; import your own
+            Android 16 GSI / factory image / firmware inside the app.
+
+            KSU Root mode: VM settings -> Advanced -> KSU Root mode, then reboot the guest.
+            `su -c id` runs as guest uid 0; modules live in /data/adb/modules.
+            The host phone is not rooted.
+
+            Install: Android16VM-*.apk (arm64, Android 8.0+ host), package app.android16vm.
+          files: dist/*
